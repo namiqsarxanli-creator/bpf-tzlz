@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+/* Brand: deep navy -> orange, from the BPF & TZLZ visuals. */
+:root {
+  --navy: #0f2557;
+  --navy-2: #1c3a7a;
+  /* Text and buttons sit on white or on orange/10: #c2410c gives 5.2:1 with white (WCAG AA 4.5:1);
+     the poster orange #f26522 gave only 3.15:1 (audit F09). Hover is darker still. */
+  --orange: #c2410c;
+  --orange-2: #9a3412;
+  --bg: #f5f6fa;
+  --card: #ffffff;
+  --ink: #111a33;
+  --muted: #5b6480;
+  --line: #e3e6ef;
+}
+
+@theme inline {
+  --color-navy: var(--navy);
+  --color-navy-2: var(--navy-2);
+  --color-orange: var(--orange);
+  --color-orange-2: var(--orange-2);
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --font-sans: var(--font-inter);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The event poster's ground: royal blue with fine vertical stripes, warming to orange at the foot. */
+.brand-gradient {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 26px),
+    linear-gradient(180deg, #1c3796 0%, #2442a6 70%, #4a3f86 100%);
+}
+.poster-bg {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 26px),
+    linear-gradient(180deg, #1c3796 0%, #2442a6 40%, #34408f 58%, #7b3e63 78%, #d9572e 94%, #ee6a2c 100%);
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 0.15s;
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+@utility btn-primary {
+  @apply btn bg-orange text-white hover:bg-orange-2;
+}
+@utility btn-navy {
+  @apply btn bg-navy text-white hover:bg-navy-2;
+}
+@utility btn-ghost {
+  @apply btn border border-line bg-white text-ink hover:bg-bg;
+}
+@utility card {
+  @apply rounded-2xl border border-line bg-card p-4 shadow-[0_1px_2px_rgba(15,37,87,0.05)];
+}
+@utility input {
+  @apply w-full rounded-xl border border-line bg-white px-3 py-2.5 text-base outline-none focus:border-navy focus:ring-2 focus:ring-navy/15;
+}
+@utility label {
+  @apply mb-1 block text-sm font-medium text-ink;
+}
+@utility chip {
+  @apply inline-flex items-center rounded-full bg-bg px-2.5 py-1 text-xs font-medium text-muted;
+}

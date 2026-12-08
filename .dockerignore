@@ -1,0 +1,10 @@
+node_modules
+.next
+.data
+.env*
+!.env.example
+.git
+coverage
+test
+*.tsbuildinfo
+deploy/*.tar.gz

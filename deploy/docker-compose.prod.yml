@@ -1,0 +1,61 @@
+# Production stack on the BPF & TZLZ droplet (/srv/bpf). Only Caddy is reachable from outside;
+# the app and the database listen on the internal network only.
+name: bpf
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bpf
+      POSTGRES_DB: bpf
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bpf -d bpf"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    shm_size: 128m
+
+  app:
+    image: bpf-tzlz:${BPF_VERSION:?set BPF_VERSION in .env}
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      DATABASE_URL: postgres://bpf:${DB_PASSWORD}@db:5432/bpf
+      DB_POOL_MAX: "15"
+      TRUSTED_PROXY_HOPS: "1"
+      KEEP_ALIVE_TIMEOUT: "75000"
+      # Resend allows ~2 requests/s per team: split it between the replicas (2 x 1/s).
+      MAIL_RATE_PER_SEC: ${MAIL_RATE_PER_SEC:-1}
+    # One Node process per vCPU (2 on s-2vcpu-4gb). Caddy finds every replica by DNS.
+    deploy:
+      replicas: ${APP_REPLICAS:-2}
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  db_data:
+  caddy_data:
+  caddy_config:
